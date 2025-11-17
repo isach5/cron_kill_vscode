@@ -5,7 +5,7 @@ This script automatically terminates the VSCode Server process if it has been ru
 📌 Installation
 
 Copy and run the following command in your server terminal:
-
+```
 cat > /usr/local/bin/kill-vscode-idle.sh << 'EOF'
 #!/bin/bash
 LOG_FILE="/var/log/vscode-auto-kill.log"
@@ -21,10 +21,10 @@ while true; do
   sleep 300
 done
 EOF
-
 chmod +x /usr/local/bin/kill-vscode-idle.sh \
 && (crontab -l 2>/dev/null; echo "@reboot nohup /usr/local/bin/kill-vscode-idle.sh > /dev/null 2>&1 &") | crontab - \
 && nohup /usr/local/bin/kill-vscode-idle.sh > /dev/null 2>&1 &
+```
 
 🛠️ What this does
 
