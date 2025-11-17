@@ -1,11 +1,11 @@
-Auto-Kill Idle VSCode Server
+# Auto-Kill Idle VSCode Server
 
 This script automatically terminates the VSCode Server process if it has been running for more than 1 hour, helping keep your server clean and avoid unnecessary resource usage.
 
-📌 Installation
+## 📌 Installation
 
 Copy and run the following command in your server terminal:
-```
+```bash
 cat > /usr/local/bin/kill-vscode-idle.sh << 'EOF'
 #!/bin/bash
 LOG_FILE="/var/log/vscode-auto-kill.log"
@@ -26,22 +26,42 @@ chmod +x /usr/local/bin/kill-vscode-idle.sh \
 && nohup /usr/local/bin/kill-vscode-idle.sh > /dev/null 2>&1 &
 ```
 
-🛠️ What this does
+## 🛠️ What this does
 
-Creates a script at /usr/local/bin/kill-vscode-idle.sh
+- Creates a script at `/usr/local/bin/kill-vscode-idle.sh`
+- Checks every 5 minutes (`sleep 300`)
+- If VSCode Server has been running for more than 3600 seconds (1 hour):
+  - ✅ Automatically kills it
+  - ✅ Logs the event in `/var/log/vscode-auto-kill.log`
+- Adds the script to crontab with `@reboot`
+- Starts the script immediately in the background
 
-Checks every 5 minutes (sleep 300)
-
-If VSCode Server has been running for more than 3600 seconds (1 hour)
-→ automatically kills it
-→ logs the event in /var/log/vscode-auto-kill.log
-
-Adds the script to crontab @reboot
-
-Starts the script immediately in the background
-
-📄 Log File
+## 📄 Log File
 
 You can view the log entries with:
-
+```bash
 cat /var/log/vscode-auto-kill.log
+```
+
+## 🗑️ Uninstallation
+
+To remove the script and stop the service:
+```bash
+pkill -f kill-vscode-idle.sh
+crontab -l | grep -v "kill-vscode-idle.sh" | crontab -
+rm /usr/local/bin/kill-vscode-idle.sh
+rm /var/log/vscode-auto-kill.log
+```
+
+## ⚙️ Configuration
+
+To change the idle timeout, edit the script and modify the `3600` value (in seconds):
+```bash
+nano /usr/local/bin/kill-vscode-idle.sh
+```
+
+Then restart the service:
+```bash
+pkill -f kill-vscode-idle.sh
+nohup /usr/local/bin/kill-vscode-idle.sh > /dev/null 2>&1 &
+```
